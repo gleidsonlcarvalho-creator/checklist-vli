@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checklist Operação - Carreta / Munck (VLI)</title>
+  <style>
+    :root { --b:#111; --g:#666; --bg:#f6f6f6; --w:#fff; }
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin:0; background: var(--bg); color: var(--b); }
+    header { padding:16px; background:#fff; border-bottom:1px solid #ddd; position:sticky; top:0; z-index:10; }
+    header h1 { margin:0; font-size:16px; }
+    header p { margin:6px 0 0; color:var(--g); font-size:12px; }
+    main { padding:16px; max-width: 980px; margin: 0 auto; }
+    .grid { display:grid; grid-template-columns: 1fr; gap:12px; }
+    @media (min-width: 820px){ .grid { grid-template-columns: 1fr 1fr; } }
+    .card { background: var(--w); border:1px solid #ddd; border-radius:10px; padding:12px; }
+    .card h2 { margin:0 0 10px; font-size:14px; }
+    .row { display:grid; grid-template-columns: 1fr; gap:8px; }
+    @media (min-width: 520px){ .row { grid-template-columns: 1fr 1fr; } }
+    label { font-size:12px; color:var(--g); display:block; margin-bottom:4px; }
+    input, select, textarea {
+      width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; font-size:14px; background:#fff;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .checks { display:grid; grid-template-columns: 1fr; gap:8px; }
+    .checkItem { display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid #eee; border-radius:10px; padding:10px; }
+    .checkItem b { font-size:13px; }
+    .seg { display:flex; gap:8px; align-items:center; }
+    .seg select { width: 140px; padding:8px; }
+    .buttons { display:flex; flex-wrap:wrap; gap:8px; margin-top: 12px; }
+    button {
+      border:0; border-radius:10px; padding:10px 12px; cursor:pointer; font-weight:700; font-size:13px;
+      background:#111; color:#fff;
+    }
+    button.alt { background:#444; }
+    button.warn { background:#b00020; }
+    button.ok { background:#0b6; }
+    .muted { font-size:12px; color:var(--g); margin-top:8px; }
+    .badge { display:inline-block; padding:3px 8px; border:1px solid #ddd; border-radius:999px; font-size:12px; color:#333; background:#fff; }
+    .printOnly { display:none; }
+    @media print {
+      header, .buttons, .muted { display:none !important; }
+      body { background:#fff; }
+      .card { border:1px solid #000; }
+      .printOnly { display:block; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Checklist Operação — Carreta / Caminhão Munck Cabinada</h1>
+  <p>Funciona offline • Salva automático • Imprimir gera PDF • WhatsApp envia resumo em texto</p>
+</header>
+
+<main>
+  <div class="printOnly" style="margin-bottom:10px;">
+    <div><b>VLI — Checklist Operação</b></div>
+    <div style="font-size:12px;">Gerado em: <span id="generatedAt"></span></div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Dados Gerais</h2>
+      <div class="row">
+        <div>
+          <label>Local</label>
+          <input id="local" placeholder="Ex.: VLI – Oficina Divinópolis" />
+        </div>
+        <div>
+          <label>Data</label>
+          <input id="data" type="date" />
+        </div>
+        <div>
+          <label>Hora</label>
+          <input id="hora" type="time" />
+        </div>
+        <div>
+          <label>Destino</label>
+          <input id="destino" placeholder="Ex.: Área de operação / pátio" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div>
+          <label>Nome do Motorista</label>
+          <input id="motorista" placeholder="Nome completo" />
+        </div>
+        <div>
+          <label>CPF do Motorista</label>
+          <input id="cpf" inputmode="numeric" placeholder="Somente números" />
+        </div>
+        <div>
+          <label>Nº CNH</label>
+          <input id="cnh" inputmode="numeric" placeholder="Somente números" />
+        </div>
+        <div>
+          <label>CNH válida?</label>
+          <select id="cnhValida">
+            <option value="">Selecione</option>
+            <option>Sim</option>
+            <option>Não</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:8px;">
+        <div>
+          <label>Transportadora</label>
+          <input id="transportadora" placeholder="Nome / Sigla" />
+        </div>
+        <div>
+          <label>Placa da Carreta</label>
+          <input id="placaCarreta" placeholder="Ex.: ABC1D23" />
+        </div>
+        <div>
+          <label>Placa do Cavalo</label>
+          <input id="placaCavalo" placeholder="Ex.: ABC1D23" />
+        </div>
+        <div>
+          <label>PBT da Carreta (kg)</label>
+          <input id="pbt" inputmode="numeric" placeholder="Ex.: 00000" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:8px;">
+        <div>
+          <label>Capacidade da carga (kg)</label>
+          <input id="capacidade" inputmode="numeric" placeholder="Ex.: 00000" />
+        </div>
+        <div>
+          <label>Peso final (após pesagem) (kg)</label>
+          <input id="pesoFinal" inputmode="numeric" placeholder="Ex.: 00000" />
+        </div>
+        <div>
+          <label>Modelo da Carreta</label>
+          <select id="modeloCarreta">
+            <option value="">Selecione</option>
+            <option>Toco</option>
+            <option>Trucado</option>
+            <option>Outra</option>
+          </select>
+        </div>
+        <div>
+          <label>Tipo de carga</label>
+          <select id="tipoCarga">
+            <option value="">Selecione</option>
+            <option>Sucata</option>
+            <option>Sucata Rodeiro</option>
+            <option>Sucata Miúda</option>
+            <option>Sucata Graúdas</option>
+            <option>Sucata Trilho</option>
+            <option>Dormentes Madeira</option>
+            <option>Dormentes Concreto</option>
+            <option>Outros</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <label>Observações (geral)</label>
+        <textarea id="obsGeral" placeholder="Ex.: Acompanhado da portaria até balança e área; sinaleiro presente; comunicação via rádio OK."></textarea>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Checklist Carreta (Itens a verificar)</h2>
+      <div class="checks" id="itensCarreta"></div>
+      <div style="margin-top:10px;">
+        <label>Observações / Impedimentos (Carreta)</label>
+        <textarea id="obsCarreta" placeholder="Registrar não conformidades, bloqueios, correções."></textarea>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Checklist Caminhão Munck Cabinada (EPIs)</h2>
+      <div class="checks" id="itensEPI"></div>
+      <div style="margin-top:10px;">
+        <label>Assinatura do Motorista (nome)</label>
+        <input id="assinMotorista" placeholder="Nome" />
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <div>
+          <label>Responsável pela verificação (nome)</label>
+          <input id="respVerificacao" placeholder="Ex.: Gleidson" />
+        </div>
+        <div>
+          <label>Matrícula</label>
+          <input id="matricula" placeholder="Ex.: 000000" />
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <label>Observações / Impedimentos (Munck)</label>
+        <textarea id="obsMunck" placeholder="Registrar não conformidades, bloqueios, correções."></textarea>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>DSS — Tema e Comentário do Dia (curto)</h2>
+      <div class="row">
+        <div>
+          <label>DSS Tema (bem curto)</label>
+          <input id="dssTema" placeholder="Ex.: Tráfego interno" />
+        </div>
+        <div>
+          <label>Comentário do dia (bem curto)</label>
+          <input id="dssComentario" placeholder="Ex.: Atenção total ao tráfego e sinalização do sinaleiro." />
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button class="ok" onclick="saveNow()">Salvar agora</button>
+        <button class="alt" onclick="exportJSON()">Exportar JSON</button>
+        <button onclick="window.print()">Imprimir / Salvar PDF</button>
+        <button class="alt" onclick="shareWhatsApp()">Enviar resumo no WhatsApp</button>
+        <button class="warn" onclick="clearAll()">Limpar tudo</button>
+      </div>
+      <div class="muted">
+        Dica: no celular, após “Imprimir”, escolha <span class="badge">Salvar como PDF</span> e depois anexe no WhatsApp.
+      </div>
+      <div class="muted" id="status"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+  const KEY = "checklist_vli_v1";
+
+  const itensCarreta = [
+    "Pneus",
+    "Setas",
+    "Setas + pisca alerta",
+    "Setas de ré",
+    "Alerta sonoro de ré",
+    "Buzina",
+    "Retrovisores",
+    "Vidros e para-brisa",
+    "Lanterna dianteira",
+    "Lanterna traseira",
+    "Cinto de segurança",
+    "Tacógrafo",
+    "Vazamentos (visual)"
+  ];
+
+  const itensEPI = [
+    "Botina de segurança",
+    "Colete refletivo",
+    "Capacete",
+    "Óculos de proteção",
+    "Perneira (se aplicável)"
+  ];
+
+  function mkSelect(id){
+    const s = document.createElement("select");
+    s.id = id;
+    s.innerHTML = `
+      <option value="">Selecione</option>
+      <option value="OK">OK</option>
+      <option value="NOK">Não OK</option>
+      <option value="NA">Não se aplica</option>
+    `;
+    return s;
+  }
+
+  function renderChecks(list, containerId, prefix){
+    const wrap = document.getElementById(containerId);
+    wrap.innerHTML = "";
+    list.forEach((name, i) => {
+      const div = document.createElement("div");
+      div.className = "checkItem";
+      const left = document.createElement("div");
+      left.innerHTML = `<b>${name}</b><div style="font-size:12px;color:#666;">Selecione o status</div>`;
+      const right = document.createElement("div");
+      right.className = "seg";
+      const sel = mkSelect(`${prefix}_${i}`);
+      sel.addEventListener("change", saveSoon);
+      right.appendChild(sel);
+      div.appendChild(left);
+      div.appendChild(right);
+      wrap.appendChild(div);
+    });
+  }
+
+  function getAllFieldIds(){
+    return [
+      "local","data","hora","destino",
+      "motorista","cpf","cnh","cnhValida",
+      "transportadora","placaCarreta","placaCavalo","pbt",
+      "capacidade","pesoFinal","modeloCarreta","tipoCarga",
+      "obsGeral","obsCarreta",
+      "assinMotorista","respVerificacao","matricula","obsMunck",
+      "dssTema","dssComentario"
+    ];
+  }
+
+  function collectData(){
+    const data = {};
+    getAllFieldIds().forEach(id => data[id] = (document.getElementById(id).value || "").trim());
+
+    data.itensCarreta = itensCarreta.map((n, i) => ({
+      item: n,
+      status: document.getElementById(`car_${i}`).value || ""
+    }));
+
+    data.itensEPI = itensEPI.map((n, i) => ({
+      item: n,
+      status: document.getElementById(`epi_${i}`).value || ""
+    }));
+
+    data.generatedAt = new Date().toISOString();
+    return data;
+  }
+
+  function applyData(data){
+    getAllFieldIds().forEach(id => {
+      if(document.getElementById(id)) document.getElementById(id).value = data[id] || "";
+    });
+
+    if(Array.isArray(data.itensCarreta)){
+      data.itensCarreta.forEach((x, i) => {
+        const el = document.getElementById(`car_${i}`);
+        if(el) el.value = x.status || "";
+      });
+    }
+
+    if(Array.isArray(data.itensEPI)){
+      data.itensEPI.forEach((x, i) => {
+        const el = document.getElementById(`epi_${i}`);
+        if(el) el.value = x.status || "";
+      });
+    }
+
+    document.getElementById("generatedAt").textContent =
+      new Date().toLocaleString("pt-BR");
+  }
+
+  let t = null;
+  function saveSoon(){
+    clearTimeout(t);
+    t = setTimeout(saveNow, 300);
+  }
+
+  function saveNow(){
+    const data = collectData();
+    localStorage.setItem(KEY, JSON.stringify(data));
+    const st = document.getElementById("status");
+    st.textContent = "Salvo em: " + new Date().toLocaleString("pt-BR");
+  }
+
+  function clearAll(){
+    if(!confirm("Tem certeza que deseja limpar tudo?")) return;
+    localStorage.removeItem(KEY);
+    location.reload();
+  }
+
+  function exportJSON(){
+    const data = collectData();
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `checklist_${(data.data||"sem-data")}.json`;
+    a.click();
+  }
+
+  function resumoTexto(d){
+    const okNok = (arr) => {
+      const ok = arr.filter(x=>x.status==="OK").length;
+      const nok = arr.filter(x=>x.status==="NOK").length;
+      const na = arr.filter(x=>x.status==="NA").length;
+      return `OK:${ok} | NOK:${nok} | N/A:${na}`;
+    };
+
+    const nokList = (arr) =>
+      arr.filter(x=>x.status==="NOK").map(x=>`- ${x.item}`).join("\n") || "Nenhum";
+
+    return [
+      `CHECKLIST OPERAÇÃO (VLI)`,
+      `Local: ${d.local || "-"}`,
+      `Data/Hora: ${(d.data||"-")} ${(d.hora||"")}`,
+      `Destino: ${d.destino || "-"}`,
+      ``,
+      `Motorista: ${d.motorista || "-"} | CNH válida: ${d.cnhValida || "-"}`,
+      `Placa Cavalo: ${d.placaCavalo || "-"} | Placa Carreta: ${d.placaCarreta || "-"}`,
+      `Carga: ${d.tipoCarga || "-"} | Modelo: ${d.modeloCarreta || "-"}`,
+      ``,
+      `Carreta — ${okNok(d.itensCarreta)}`,
+      `NÃO OK (Carreta):\n${nokList(d.itensCarreta)}`,
+      d.obsCarreta ? `Obs Carreta: ${d.obsCarreta}` : "",
+      ``,
+      `EPIs/Munck — ${okNok(d.itensEPI)}`,
+      `NÃO OK (EPIs):\n${nokList(d.itensEPI)}`,
+      d.obsMunck ? `Obs Munck: ${d.obsMunck}` : "",
+      ``,
+      `DSS: ${d.dssTema || "-"} | ${d.dssComentario || "-"}`,
+      d.obsGeral ? `Obs Geral: ${d.obsGeral}` : "",
+      ``,
+      `Verificação: ${d.respVerificacao || "-"} (Matrícula: ${d.matricula || "-"})`
+    ].filter(Boolean).join("\n");
+  }
+
+  function shareWhatsApp(){
+    const d = collectData();
+    const text = resumoTexto(d);
+    const url = "https://wa.me/?text=" + encodeURIComponent(text);
+    window.open(url, "_blank");
+  }
+
+  function bindAutoSave(){
+    const ids = getAllFieldIds();
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.addEventListener("input", saveSoon);
+      el.addEventListener("change", saveSoon);
+    });
+  }
+
+  // init
+  renderChecks(itensCarreta, "itensCarreta", "car");
+  renderChecks(itensEPI, "itensEPI", "epi");
+  bindAutoSave();
+
+  const saved = localStorage.getItem(KEY);
+  if(saved){
+    try { applyData(JSON.parse(saved)); } catch(e){}
+  } else {
+    // pré-preencher data/hora
+    const now = new Date();
+    document.getElementById("data").valueAsDate = now;
+    document.getElementById("hora").value = now.toTimeString().slice(0,5);
+    document.getElementById("generatedAt").textContent = now.toLocaleString("pt-BR");
+    saveNow();
+  }
+</script>
+</body>
+</html>
